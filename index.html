@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT ASAS Ganjil 2026/2027 - SMAIT Al Ishlah Gorontalo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f6f9;
+            user-select: none; /* Mencegah seleksi teks soal */
+            -webkit-user-select: none;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== OVERLAY LOADING ==================== -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white hidden">
+        <div class="w-14 h-14 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p id="loadingText" class="text-lg font-semibold tracking-wide">Memuat data ujian...</p>
+        <p class="text-sm text-slate-300 mt-1">Mohon tunggu sebentar, jangan tutup halaman ini.</p>
+    </div>
+
+    <!-- ==================== MODAL KUSTOM (NOTIFIKASI / KONFIRMASI) ==================== -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modalIconContainer" class="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0 bg-amber-100 text-amber-600">
+                    <i id="modalIcon" class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed mb-6">Pesan modal di sini.</p>
+            <div id="modalActions" class="flex justify-end gap-3">
+                <button id="modalCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="modalConfirmBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HALAMAN 1: LOGIN PESERTA ==================== -->
+    <main id="loginPage" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden fade-in">
+            <!-- Banner Header -->
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 sm:p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+                <div class="absolute -left-8 -bottom-8 w-28 h-28 bg-white/10 rounded-full blur-xl"></div>
+                
+                <img src="https://iili.io/Ce8iqts.png" 
+                     alt="Logo SMAIT Al Ishlah Gorontalo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/96x96/ffffff/047857?text=SMAIT';"
+                     class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 rounded-2xl bg-white p-1.5 shadow-lg object-contain">
+                
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">SMA Islam Terpadu Al Ishlah Gorontalo</h1>
+                <p class="text-emerald-100 text-xs sm:text-sm font-medium mt-1">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+                <div class="inline-flex items-center gap-2 mt-3 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-xs">
+                    <span>Kelas X / Fase E</span>
+                    <span>•</span>
+                    <span>Waktu: 60 Menit</span>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <div class="p-6 sm:p-8 space-y-5">
+                <div id="gasWarningBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-start gap-2.5">
+                    <i class="fas fa-info-circle text-amber-500 mt-0.5 text-sm"></i>
+                    <div>
+                        <span class="font-bold">Mode Demo / Offline:</span> URL Google Apps Script belum diatur atau gagal terhubung. Menggunakan daftar siswa & mapel simulasi lokal.
+                    </div>
+                </div>
+
+                <!-- Pilih Nama Siswa dengan Pencarian -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. Cari & Pilih Nama Peserta Didik</label>
+                    <div class="relative mb-2">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="studentSearchInput" placeholder="Ketik nama Anda untuk mencari..." 
+                               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                    </div>
+                    <select id="studentSelect" size="5" class="w-full border border-slate-200 rounded-xl text-sm p-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="" disabled>Memuat daftar siswa...</option>
+                    </select>
+                    <p id="selectedStudentPreview" class="text-xs text-emerald-700 font-semibold mt-1.5 hidden">
+                        <i class="fas fa-check-circle mr-1"></i> Terpilih: <span id="selectedStudentNameText"></span>
+                    </p>
+                </div>
+
+                <!-- Pilih Mata Pelajaran -->
+                <div>
+                    <label for="subjectSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. Pilih Mata Pelajaran</label>
+                    <div class="relative">
+                        <select id="subjectSelect" class="w-full appearance-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="PKN">PKN (Pendidikan Pancasila)</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Tata Tertib Singkat -->
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
+                    <p class="font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fas fa-shield-alt text-emerald-600"></i> Ketentuan Ujian Berbasis Komputer:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Urutan soal diacak secara otomatis untuk setiap peserta didik.</li>
+                        <li>Sistem mendeteksi perpindahan tab/aplikasi dan mencatatnya sebagai pelanggaran.</li>
+                        <li>Setiap peserta hanya dapat mengerjakan 1 kali untuk setiap mata pelajaran.</li>
+                    </ul>
+                </div>
+
+                <button id="startExamBtn" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                    <span>Mulai Ujian Sekarang</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== HALAMAN 2: RUANG UJIAN CBT ==================== -->
+    <section id="examPage" class="hidden flex-1 flex flex-col">
+        <!-- Top Header Ujian -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Identitas Sekolah & Mapel -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="https://iili.io/Ce8iqts.png" 
+                         alt="Logo" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/48x48/047857/ffffff?text=AI';"
+                         class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain border border-slate-100 p-0.5 shrink-0">
+                    <div class="min-w-0">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">SMAIT Al Ishlah Gorontalo</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">ASAS Ganjil 2026/2027 • <span id="headerSubject" class="font-bold text-emerald-700">PKN</span> (Kelas X / Fase E)</p>
+                        <p class="text-[11px] font-semibold text-slate-700 truncate sm:hidden"><i class="fas fa-user text-emerald-600 mr-1"></i><span id="headerStudentMobile">Siswa</span></p>
+                    </div>
+                </div>
+
+                <!-- Info Siswa Desktop & Timer -->
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    <div class="hidden sm:flex flex-col text-right">
+                        <span id="headerStudentDesktop" class="text-xs font-bold text-slate-800">Nama Siswa</span>
+                        <span id="violationBadge" class="text-[11px] font-medium text-slate-500">Pelanggaran Tab: <strong id="violationCountText" class="text-slate-700">0</strong></span>
+                    </div>
+
+                    <!-- Timer -->
+                    <div id="timerBox" class="flex items-center gap-2 bg-slate-900 text-white px-3 sm:px-4 py-2 rounded-xl shadow-inner">
+                        <i class="fas fa-clock text-emerald-400 text-xs sm:text-sm animate-pulse"></i>
+                        <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-wider">60:00</span>
+                    </div>
+
+                    <!-- Tombol Drawer Navigasi Soal (Mobile) -->
+                    <button id="toggleNavMobileBtn" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 relative" title="Daftar Nomor Soal">
+                        <i class="fas fa-th text-base"></i>
+                        <span id="mobileAnsweredBadge" class="absolute -top-1 -right-1 bg-emerald-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama Ujian (Grid 2 Kolom di Desktop) -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Area Soal (8 Kolom) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col min-h-[460px]">
+                <!-- Header Kartu Soal -->
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60 rounded-t-2xl">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-emerald-600 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg">
+                            Soal No. <span id="currentQuestionNumber">1</span>
+                        </span>
+                        <span id="questionTypeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
+                            Pilihan Ganda
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-500 font-medium">
+                        Total <span id="totalQuestionsText">25</span> Soal
+                    </div>
+                </div>
+
+                <!-- Isi Stimulus & Pertanyaan -->
+                <div id="questionContainer" class="p-5 sm:p-7 flex-1 space-y-5 fade-in">
+                    <!-- Dirender dinamis oleh JS -->
+                </div>
+
+                <!-- Footer Navigasi Bawah Soal -->
+                <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/60 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                    <button id="prevBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2">
+                        <i class="fas fa-chevron-left"></i>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <!-- Tombol Ragu-Ragu -->
+                    <label class="cursor-pointer select-none inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 transition text-xs sm:text-sm font-bold">
+                        <input type="checkbox" id="doubtCheckbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        <span>Ragu-ragu</span>
+                    </label>
+
+                    <button id="nextBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center gap-2">
+                        <span>Selanjutnya</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+
+                    <button id="finishExamBottomBtn" class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Kumpulkan Ujian</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Panel Navigasi Nomor Soal (4 Kolom di Desktop, Drawer di Mobile) -->
+            <aside id="navDrawer" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:static lg:block lg:bg-transparent lg:backdrop-blur-none lg:col-span-4">
+                <div class="bg-white w-80 max-w-[85vw] lg:w-full h-full lg:h-auto ml-auto lg:ml-0 rounded-l-2xl lg:rounded-2xl shadow-xl lg:shadow-sm border border-slate-200/90 p-5 flex flex-col justify-between lg:sticky lg:top-24">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fas fa-grip-horizontal text-emerald-600"></i> Navigasi Nomor Soal
+                            </h3>
+                            <button id="closeNavMobileBtn" class="lg:hidden text-slate-400 hover:text-slate-700 p-1">
+                                <i class="fas fa-times text-lg"></i>
+                            </button>
+                        </div>
+
+                        <!-- Keterangan Warna -->
+                        <div class="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block shrink-0"></span> Terjawab
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-xs bg-amber-400 inline-block shrink-0"></span> Ragu-ragu
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-xs bg-slate-200 inline-block shrink-0"></span> Kosong
+                            </div>
+                        </div>
+
+                        <!-- Grid Nomor Soal -->
+                        <div id="questionNavGrid" class="grid grid-cols-5 gap-2 max-h-[50vh] overflow-y-auto pr-1">
+                            <!-- Tombol nomor 1..25 dirender via JS -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex justify-between text-xs text-slate-600 font-medium">
+                            <span>Progres Pengerjaan:</span>
+                            <span id="progressSummaryText" class="font-bold text-emerald-700">0 / 25 Terjawab</span>
+                        </div>
+                        <button id="submitExamSidebarBtn" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-check-double"></i>
+                            <span>Selesai & Kumpulkan Ujian</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </section>
+
+    <!-- ==================== HALAMAN 3: BUKTI SELESAI UJIAN ==================== -->
+    <section id="resultPage" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 text-center fade-in">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-5 shadow-inner">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Ujian Berhasil Dikumpulkan!</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Terima kasih telah mengikuti Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027 dengan jujur. Jawaban Anda telah tercatat dengan aman di server sekolah.
+            </p>
+
+            <!-- Kartu Bukti Pengumpulan -->
+            <div class="mt-6 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 text-left space-y-2.5 text-xs sm:text-sm">
+                <div class="flex justify-between py-1 border-b border-slate-200/60">
+                    <span class="text-slate-500">Nama Peserta</span>
+                    <span id="receiptName" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200/60">
+                    <span class="text-slate-500">Mata Pelajaran</span>
+                    <span id="receiptSubject" class="font-bold text-emerald-700">-</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200/60">
+                    <span class="text-slate-500">Waktu Pengumpulan</span>
+                    <span id="receiptTime" class="font-semibold text-slate-700">-</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200/60">
+                    <span class="text-slate-500">Durasi Pengerjaan</span>
+                    <span id="receiptDuration" class="font-semibold text-slate-700">-</span>
+                </div>
+                <div class="flex justify-between py-1">
+                    <span class="text-slate-500">Status Server</span>
+                    <span id="receiptServerStatus" class="inline-flex items-center gap-1 font-bold text-emerald-600">
+                        <i class="fas fa-cloud-upload-alt"></i> Tersimpan di Server
+                    </span>
+                </div>
+            </div>
+
+            <div class="mt-6 p-3.5 rounded-xl bg-blue-50 text-blue-800 text-xs leading-relaxed">
+                <i class="fas fa-info-circle mr-1"></i> Hasil penilaian akan diumumkan secara resmi oleh guru mata pelajaran setelah seluruh proses asesmen selesai.
+            </div>
+
+            <button onclick="window.location.reload()" class="mt-6 w-full py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition">
+                Kembali ke Halaman Awal
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== SCRIPT LOGIKA APLIKASI CBT ==================== -->
+    <script>
+        /**
+         * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+         * Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda.
+         */
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwuWTjNzY1orUWAg0u21mwe3Ih4ouIpyBOXF5rfRuG1Ivi6HwzJAGR-owxn7LYc8lRB/exec";
+
+        // Durasi Ujian dalam detik (60 menit = 3600 detik)
+        const EXAM_DURATION_SECONDS = 60 * 60;
+
+        /**
+         * BANK SOAL LENGKAP (25 BUTIR SOAL DARI DOKUMEN PKN KELAS X / FASE E)
+         * Tipe Soal:
+         * - 'pg' : Pilihan Ganda Tunggal (Radio Button)
+         * - 'pg_kompleks' : Pilihan Ganda Kompleks / Multi-Jawaban (Checkbox)
+         * - 'benar_salah' : Benar / Salah Majemuk (Tabel Pernyataan)
+         */
+        const BANK_SOAL_PKN = [
+            // --- NOMOR 1 - 15: PILIHAN GANDA TUNGGAL ---
+            {
+                id: "PKN_01",
+                type: "pg",
+                stimulus: "Pada suatu peringatan hari besar keagamaan semua masyarakat menghormati pelaksanaan ibadah dan memberikan kesempatan untuk merayakannya dengan khidmat, sebagaimana toleransi (tasamuh): menghargai keyakinan dan pelaksanaan ibadah pemeluk agama lain tanpa mengganggu kekhusyukannya.",
+                question: "Perilaku tersebut merupakan perwujudan Sila Pertama Pancasila yang penting dilakukan karena….",
+                options: [
+                    "membuat masyarakat agar tidak melupakan untuk selalu memperingati hari besar keagamaan",
+                    "setiap peringatan hari besar keagamaan harus dilaksanakan dalam suasana damai dan menyenangkan",
+                    "menjaga suasana agar tidak terjadi konflik dalam masyarakat pada saat memperingati hari raya",
+                    "kebebasan beribadah sesuai agama dan kepercayaan merupakan perwujudan perlindungan HAM",
+                    "pemerintah menjaga pelaksanaan peringatan hari besar keagamaan yang mayoritas di masyarakat"
+                ],
+                answer: 3 // Index 3: kebebasan beribadah sesuai agama dan kepercayaan merupakan perwujudan perlindungan HAM
+            },
+            {
+                id: "PKN_02",
+                type: "pg",
+                stimulus: "Pada awal kemerdekaan Indonesia, terdapat perdebatan tajam tentang dasar negara karena perbedaan keinginan antara negara berdasarkan agama tertentu, paham sekuler, dan sosialisme. Namun pada akhirnya, Pancasila dipilih sebagai dasar dan ideologi negara.",
+                question: "Alasan utama Pancasila diterima sebagai ideologi negara dalam situasi keberagaman ideologis tersebut karena Pancasila….",
+                options: [
+                    "menjadi dasar dalam mengambil keputusan oleh para tokoh penting bangsa",
+                    "merupakan cita-cita hukum yang harus ditaati oleh seluruh bangsa Indonesia",
+                    "mengakui Pancasila sebagai ideologi negara yang telah ditetapkan pendiri bangsa",
+                    "manifestasi dari kesepakatan yang telah dirumuskan saat sebelum kemerdekaan",
+                    "menunjukkan kepada dunia bahwa ideologi Pancasila dihormati seluruh bangsa Indonesia"
+                ],
+                answer: 3 // Index 3: manifestasi dari kesepakatan yang telah dirumuskan saat sebelum kemerdekaan
+            },
+            {
+                id: "PKN_03",
+                type: "pg",
+                stimulus: "Dalam sidang pertama BPUPKI (29 Mei–1 Juni 1945), para pendiri bangsa menyampaikan gagasan mengenai dasar negara bagi Indonesia merdeka. Pada masa itu, muncul perbedaan sudut pandang mengenai bentuk negara, hubungan agama dan negara, hingga rumusan prinsip-prinsip dasar kehidupan bernegara. Namun, seluruh peserta sidang tetap berada dalam satu komitmen besar: mewujudkan kemerdekaan Indonesia dan membangun kesepakatan bersama di atas kepentingan kelompok masing-masing. Pentingnya shura (musyawarah) dan mufakat sebagai tradisi luhur yang sejalan dengan ajaran Islam dalam mengambil keputusan demi maslahat bersama (maslahah mursalah).",
+                question: "Sikap para pendiri bangsa dalam menyikapi perbedaan gagasan selama proses perumusan negara merdeka memberikan teladan utama dalam kehidupan berbangsa saat ini, yaitu...",
+                options: [
+                    "Menyeragamkan seluruh pandangan politik dan budaya masyarakat agar tidak terjadi perdebatan publik",
+                    "Mengutamakan kesepakatan yang inklusif dan kepentingan nasional di atas ego kelompok melalui musyawarah.",
+                    "Menunda pengambilan keputusan strategis sampai seluruh pihak memiliki pendapat yang sama persis.",
+                    "Memenangkan gagasan tokoh tertentu berdasarkan pengaruh politik dan kedudukannya dalam sidang.",
+                    "Memisahkan urusan kebangsaan dari nilai-nilai luhur yang hidup di tengah masyarakat Indonesia."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_04",
+                type: "pg",
+                stimulus: "Bagi para pendiri bangsa, \"Indonesia merdeka\" bukan sekadar terbebas dari penjajahan fisik bangsa asing, melainkan juga berdaulat dalam menentukan arah kehidupan, memajukan kesejahteraan umum, mencerdaskan kehidupan bangsa, serta ikut melaksanakan ketertiban dunia. Di era modern, tantangan kemerdekaan juga hadir dalam bentuk ketergantungan teknologi, rendahnya literasi digital, serta melemahnya solidaritas sosial.",
+                question: "Makna substansial dari \"negara merdeka\" menurut semangat para pendiri bangsa yang paling relevan untuk dijawab oleh generasi muda masa kini adalah...",
+                options: [
+                    "Mengisolasi diri dari pergaulan dan perkembangan ilmu pengetahuan global demi menjaga kemurnian budaya",
+                    "Mengukur kemerdekaan semata-mata dari keberhasilan meraih kemerdekaan fisik pada tahun 1945",
+                    "Membangun kemandirian, kecakapan berpikir, dan kontribusi nyata bagi kemajuan serta keadilan sosial bangsa",
+                    "Menjadikan kebebasan individu sebagai hak tanpa batas yang mengabaikan tanggung jawab sosial",
+                    "Menyerahkan seluruh upaya pembangunan negara kepada aparatur pemerintah tanpa keterlibatan warga negara"
+                ],
+                answer: 2
+            },
+            {
+                id: "PKN_05",
+                type: "pg",
+                stimulus: "Setelah masa reses sidang pertama BPUPKI, berbagai usulan, harapan, dan aspirasi mengenai dasar negara masih bermunculan sehingga memerlukan perumusan yang lebih terfokus. Ketua BPUPKI, Dr. Radjiman Wedyodiningrat, kemudian menunjuk sembilan tokoh yang terdiri atas wakil golongan kebangsaan maupun golongan keagamaan—yakni Ir. Soekarno, Drs. Mohammad Hatta, Mr. A.A. Maramis, Abikoesno Tjokrosoejoso, Abdul Kahar Muzakir, H. Agus Salim, Mr. Achmad Soebardjo, K.H. Wahid Hasjim, dan Mr. Mohammad Yamin untuk merumuskan rancangan pembukaan hukum dasar/dasar negara. Pentingnya shura (musyawarah) dan mufakat sebagai tradisi luhur yang sejalan dengan ajaran Islam dalam mengambil keputusan demi maslahat bersama (maslahah mursalah). Pada tanggal 22 Juni 1945, kelompok ini menghasilkan rumusan yang dikenal sebagai Jakarta Charter atau Piagam Jakarta.",
+                question: "Komposisi anggota Panitia Sembilan yang melibatkan tokoh-tokoh dari beragam latar belakang pandangan dan kelompok menunjukkan bahwa proses perumusan Mukadimah dasar negara dirancang untuk...",
+                options: [
+                    "Menetapkan rumusan tunggal yang hanya mewakili suara mayoritas peserta sidang BPUPKI.",
+                    "Menjembatani berbagai aspirasi golongan kebangsaan dan keagamaan demi tercapainya konsensus nasional yang inklusif.",
+                    "Mengganti seluruh gagasan yang telah disampaikan pada sidang pertama BPUPKI dengan konsep baru dari luar negeri.",
+                    "Mempercepat pengambilan keputusan secara sepihak tanpa mempertimbangkan keberagaman elemen masyarakat.",
+                    "Membatasi peran golongan keagamaan hanya pada urusan ritual peribadatan semata."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_06",
+                type: "pg",
+                stimulus: "Menjelang penetapan Undang-Undang Dasar pada 18 Agustus 1945, muncul masukan dari tokoh-tokoh di wilayah Indonesia bagian timur terkait rumusan kalimat pada sila pertama dalam Piagam Jakarta agar tidak menimbulkan kesan keberatan bagi kelompok pemeluk agama lain. Drs. Mohammad Hatta bersama para tokoh terkait kemudian melakukan komunikasi dan musyawarah secara bijaksana sehingga tercapai kesepakatan perubahan redaksional pada sila pertama menjadi \"Ketuhanan Yang Maha Esa\", yang kemudian termaktub dalam Pembukaan UUD NRI Tahun 1945, sesuai dengan prinsip laa ikraaha fid-diin (tidak ada paksaan dalam agama) dan penghormatan terhadap hak berkeyakinan.",
+                question: "Nilai utama yang tercermin dari langkah para tokoh bangsa saat menyepakati perubahan redaksional tersebut demi menjaga keutuhan Indonesia adalah...",
+                options: [
+                    "Sikap kaku mempertahankan teks awal demi menunjukkan keteguhan pendirian kelompok.",
+                    "Kelapangan jiwa, persatuan, dan keutamaan menjaga keutuhan bangsa di atas kepentingan sempit.",
+                    "Penghapusan nilai ketuhanan dari dasar negara agar seluruh golongan merasa netral.",
+                    "Penundaan proklamasi kemerdekaan sampai tercapai keseragaman pandangan di seluruh daerah.",
+                    "Pengabaian aspirasi masyarakat daerah demi mempercepat pengesahan konstitusi."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_07",
+                type: "pg",
+                stimulus: "Sebagai bagian dari bangsa Indonesia, setiap warga negara menikmati berbagai fasilitas publik, perlindungan hukum, serta kebebasan berekspresi dan berkarya. Namun, di saat yang sama, keberlangsungan kehidupan berbangsa menuntut warga negara untuk membayar pajak sesuai ketentuan, menjaga fasilitas umum, menghormati hak orang lain, serta ikut berpartisipasi aktif memajukan lingkungan dan bangsa. Hal ini sesuai dengan keseimbangan Hak & Kewajiban (Tawazun & Al-Huquq): menikmati fasilitas dan kebebasan harus diiringi penunaian kewajiban secara adil dan bertanggung jawab.",
+                question: "Hubungan antara hak dan kewajiban warga negara dalam konteks berbangsa yang selaras dengan nilai Pancasila adalah...",
+                options: [
+                    "Kewajiban warga negara hanya berlaku bagi aparatur negara, sedangkan warga biasa cukup menuntut haknya.",
+                    "Hak warga negara dapat dijalankan secara mutlak tanpa perlu diiringi kesadaran memenuhi kewajiban kebangsaan.",
+                    "Hak dan kewajiban berjalan secara seimbang dan saling melengkapi demi terwujudnya ketertiban serta keadilan bersama.",
+                    "Kewajiban membayar pajak dan menaati aturan hanya mengikat warga yang tinggal di wilayah perkotaan.",
+                    "Partisipasi warga negara dalam kehidupan berbangsa hanya diperlukan pada saat pemilihan umum berlangsung."
+                ],
+                answer: 2
+            },
+            {
+                id: "PKN_08",
+                type: "pg",
+                stimulus: "Perkembangan media sosial dan kecerdasan buatan memudahkan masyarakat mengakses sekaligus menyebarkan informasi secara instan. Namun, kondisi ini juga memunculkan tantangan berupa maraknya berita bohong (hoaks)—yang menuntut prinsip tabayyun (meneliti dan memverifikasi kebenaran informasi sebelum membagikannya sesuai semangat QS. Al-Hujurat: 6)—ujaran kebencian berbasis identitas, serta algoritma ruang gema (echo chamber) yang membuat seseorang hanya terpapar pandangan serupa. Akibatnya, perdebatan publik kerap berubah menjadi permusuhan dan mengikis sikap saling menghargai dalam keberagaman.",
+                question: "Fenomena tersebut menunjukkan bahwa tantangan penerapan Pancasila di era digital berkaitan erat dengan...",
+                options: [
+                    "Hilangnya seluruh akses komunikasi antarwarga negara akibat keterbatasan jaringan internet.",
+                    "Melemahnya literasi digital, empati, dan sikap musyawarah akibat polarisasi informasi di ruang digital.",
+                    "Berkurangnya minat generasi muda untuk menggunakan teknologi informasi dalam kegiatan belajar.",
+                    "Diterapkannya aturan hukum yang melarang warga negara menyampaikan pendapat di media sosial.",
+                    "Terhapusnya budaya lokal secara otomatis karena masyarakat hanya mengonsumsi konten luar negeri."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_09",
+                type: "pg",
+                stimulus: "Dalam kehidupan bermasyarakat dan berbangsa, nilai-nilai Pancasila sering diuji oleh persoalan nyata seperti intoleransi, ketidakpedulian terhadap lingkungan, serta praktik korupsi atau penyalahgunaan wewenang yang merugikan kepentingan publik. Mengamalkan Pancasila tidak cukup sebatas menghafal butir atau sila, melainkan menuntut pembiasaan sikap dan tindakan nyata dalam keseharian. Hal ini sesuai dengan amal saleh & keselarasan ucapan-tindakan (Shidqul ‘Amal): iman dan nilai kebaikan tidak cukup diucapkan atau dihafalkan, tetapi harus dibuktikan melalui perbuatan nyata.",
+                question: "Langkah yang paling tepat untuk menjawab tantangan penerapan Pancasila dalam kehidupan sehari-hari adalah...",
+                options: [
+                    "Menjadikan nilai Pancasila sebagai slogan seremonial tanpa mengaitkannya dengan pengambilan keputusan sehari-hari.",
+                    "Mengandalkan penegakan aturan semata tanpa menumbuhkan kesadaran moral dan keteladanan di lingkungan keluarga, sekolah, dan masyarakat.",
+                    "Menginternalisasikan nilai ketuhanan, kemanusiaan, persatuan, demokrasi, dan keadilan ke dalam kebiasaan berpikir, bersikap, dan bertindak.",
+                    "Menghindari keterlibatan dalam kegiatan sosial kemasyarakatan agar tidak berhadapan dengan perbedaan pendapat.",
+                    "Memprioritaskan kepentingan pribadi atau kelompok terlebih dahulu sebelum mempertimbangkan keadilan bagi sesama."
+                ],
+                answer: 2
+            },
+            {
+                id: "PKN_10",
+                type: "pg",
+                stimulus: "Di sebuah kelurahan, warga dari beragam latar belakang pekerjaan, suku, dan usia sepakat menjalankan program pengelolaan sampah terpadu dan pembersihan saluran air menjelang musim hujan. Warga yang memiliki keahlian teknis membantu merancang bak komposter, sebagian warga menyiapkan alat dan konsumsi bersama, sementara para pemuda dan pelajar mengedukasi tetangga mengenai pemilahan sampah rumah tangga. Semangat gotong royong sesuai dengan konsep ta'awun (tolong-menolong dalam kebaikan dan takwa) serta peran manusia sebagai khalifah fil 'ardh dalam menjaga kemakmuran lingkungan. Program ini berjalan berkelanjutan tanpa membebani satu pihak saja dan membuat lingkungan menjadi lebih bersih serta sehat.",
+                question: "Praktik gotong royong pada situasi tersebut mencerminkan makna utama gotong royong sebagai...",
+                options: [
+                    "Kewajiban kerja paksa bagi warga kurang mampu untuk menggantikan peran pemerintah daerah.",
+                    "Kolaborasi sukarela berbasis kepedulian dan pembagian peran yang adil demi kemaslahatan bersama.",
+                    "Kegiatan seremonial tahunan yang dilakukan hanya untuk menarik perhatian aparatur pemerintah.",
+                    "Wadah persaingan antarwarga untuk menunjukkan siapa yang menyumbang paling banyak materi.",
+                    "Upaya menyeragamkan latar belakang sosial dan profesi seluruh warga di lingkungan tersebut."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_11",
+                type: "pg",
+                stimulus: "Dalam sejarah perumusan dasar negara, gotong royong dipandang sebagai salah satu jiwa dan kepribadian bangsa Indonesia yang menyatukan berbagai unsur masyarakat. Ketika bangsa menghadapi tantangan bersama seperti pemulihan pascabencana, ketahanan pangan lokal, maupun pencegahan konflik sosial, semangat gotong royong yang sesuai dengan konsep ta'awun (tolong-menolong dalam kebaikan dan takwa) serta peran manusia sebagai khalifah fil 'ardh dalam menjaga kemakmuran lingkungan membantu masyarakat bergerak cepat, saling menopang, dan menjaga keutuhan kehidupan berbangsa.",
+                question: "Peran strategis gotong royong dalam memperkuat kehidupan berbangsa adalah...",
+                options: [
+                    "Menggantikan peran hukum dan lembaga negara dalam menyelesaikan seluruh sengketa warga.",
+                    "Memperkokoh kohesi sosial dan ketahanan bersama dalam menghadapi tantangan kebangsaan secara kolaboratif.",
+                    "Membatasi bantuan sosial hanya kepada kelompok yang memiliki kesamaan suku atau organisasi tertentu.",
+                    "Menghilangkan kebutuhan akan musyawarah karena keputusan cukup diambil oleh individu paling berpengaruh.",
+                    "Menjadikan kepentingan satu daerah lebih utama daripada kepentingan nasional dalam situasi darurat."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_12",
+                type: "pg",
+                stimulus: "Zistri adalah siswa SMA yang aktif menyuarakan isu pelestarian lingkungan melalui buletin sekolah dan akun media sosialnya. Suatu hari, ia menulis kritik mengenai pengelolaan sampah di sekitar area publik dengan menyertakan data pengamatan lapangan serta saran perbaikan yang terukur, tanpa menyebarkan informasi palsu maupun menyerang pribadi siapa pun. Di sisi lain, Zistri juga rutin mengikuti piket kebersihan kelas dan menaati aturan jam malam serta ketertiban lingkungan tempat tinggalnya.",
+                question: "Pengalaman sehari-hari Zistri tersebut menunjukkan pemahaman bahwa konstitusi dalam kehidupan nyata...",
+                options: [
+                    "Memberikan kebebasan berpendapat tanpa syarat sehingga kritik boleh disampaikan dengan cara apa saja.",
+                    "Mengharuskan warga negara memilih antara menggunakan hak berekspresi atau menjalankan kewajiban sosial.",
+                    "Menyeimbangkan jaminan hak berekspresi dengan sikap bertanggung jawab, tertib aturan, dan kepedulian bersama.",
+                    "Hanya berlaku ketika seseorang berurusan dengan lembaga peradilan atau aparat pemerintahan.",
+                    "Membatasi hak menyampaikan gagasan hanya bagi warga negara yang telah memiliki usia dewasa."
+                ],
+                answer: 2
+            },
+            {
+                id: "PKN_13",
+                type: "pg",
+                stimulus: "Di sebuah daerah, seorang siswa dari keluarga berpenghasilan rendah tetap berkesempatan menempuh pendidikan dasar dan menengah berkat adanya program bantuan biaya pendidikan serta penyediaan fasilitas sekolah negeri oleh pemerintah. Selain itu, sekolah memberikan ruang yang setara bagi seluruh peserta didik untuk mengembangkan potensi akademik maupun bakat seni tanpa diskriminasi, sesuai dengan QS. An-Nahl: 90 — perintah menegakkan keadilan (‘adl) dan berbuat kebaikan (ihsan) dalam kehidupan bermasyarakat.",
+                question: "Praktik yang dialami peserta didik pada stimulus tersebut berkaitan langsung dengan prinsip konstitusional dalam UUD NRI Tahun 1945 yang mengatur bahwa...",
+                options: [
+                    "Pendidikan merupakan layanan komersial yang hanya dapat diakses oleh warga negara yang mampu membayar penuh.",
+                    "Setiap warga negara berhak mendapat pendidikan, dan pemerintah wajib mengusahakan serta menyelenggarakan sistem pendidikan nasional.",
+                    "Kewajiban belajar hanya berlaku bagi peserta didik yang berprestasi di bidang akademik.",
+                    "Penyelenggaraan pendidikan diserahkan sepenuhnya kepada pihak swasta tanpa peran anggaran negara.",
+                    "Hak memperoleh pendidikan dapat dicabut apabila peserta didik memiliki keterbatasan ekonomi."
+                ],
+                answer: 1
+            },
+            {
+                id: "PKN_14",
+                type: "pg",
+                stimulus: "Di sebuah warung makan, seorang pembeli menyadari bahwa kembalian uang yang diberikan kasir berlebih sebesar lima puluh ribu rupiah karena kasir sedang terburu-buru melayani antrean. Pembeli tersebut segera mengembalikan kelebihan uang itu dengan ramah dan jujur sebelum meninggalkan tempat. Hal ini sesuai dengan nilai kejujuran (siddiq), sifat amanah, serta kesadaran muraqabah (merasa senantiasa diawasi oleh Allah SWT).",
+                question: "Tindakan pembeli pada stimulus tersebut paling tepat menggambarkan kesadaran menjalankan norma yang bersumber dari...",
+                options: [
+                    "Norma hukum semata karena ada ancaman pidana penjara bagi siapa pun yang menerima uang berlebih.",
+                    "Norma kesopanan saja karena pembeli hanya ingin terlihat ramah di hadapan kasir.",
+                    "Aturan tertulis negara yang mewajibkan transaksi jual beli selalu disertai berita acara.",
+                    "Kebiasaan menunda pengembalian hingga kasir menyadari kesalahannya sendiri.",
+                    "Norma kesusilaan dan nilai kejujuran yang hidup dalam hati nurani, sekaligus selaras dengan ajaran agama dan kepatutan sosial."
+                ],
+                answer: 4
+            },
+            {
+                id: "PKN_15",
+                type: "pg",
+                stimulus: "Sebuah keluarga mengadakan acara syukuran di rumah hingga larut malam dengan suara musik yang cukup keras, padahal tetangga di sekitar memiliki bayi dan lansia yang membutuhkan istirahat, serta lingkungan setempat memiliki kesepakatan jam tenang malam hari. Setelah ditegur secara baik-baik oleh pengurus lingkungan, keluarga tersebut mengecilkan volume suara dan meminta maaf.",
+                question: "Respons keluarga setelah ditegur tersebut mencerminkan sikap yang selaras dengan fungsi norma dalam kehidupan sehari-hari, yaitu…",
+                options: [
+                    "Mempertahankan kebebasan pribadi di rumah sendiri tanpa perlu peduli pada kenyamanan warga sekitar.",
+                    "Menganggap teguran tetangga sebagai bentuk pelanggaran hak asasi yang harus dilawan secara terbuka.",
+                    "Mengabaikan kesepakatan lingkungan karena acara tersebut berlangsung di area milik pribadi.",
+                    "Menjadikan keramaian sebagai tolok ukur utama keberhasilan sebuah acara keluarga.",
+                    "Menyelaraskan kebebasan individu dengan kepantasan sosial, empati terhadap sesama, dan kesepakatan bersama."
+                ],
+                answer: 4
+            },
+
+            // --- NOMOR 16 - 20: PILIHAN GANDA KOMPLEKS (MULTI-JAWABAN) ---
+            {
+                id: "PKN_16",
+                type: "pg_kompleks",
+                stimulus: "Dalam kehidupan bermasyarakat, warga berinteraksi dalam berbagai situasi—mulai dari menyapa tetangga yang lebih tua, menjaga ketenangan saat waktu ibadah, mengembalikan barang pinjaman tepat waktu, hingga mematuhi rambu lalu lintas dan aturan kepemilikan kendaraan.",
+                question: "Berdasarkan konteks kehidupan sehari-hari tersebut, tentukan pernyataan mana saja yang BENAR mengenai norma-norma yang berlaku! (Jawaban benar bisa lebih dari satu)",
+                options: [
+                    "Norma hukum memiliki sifat memaksa dan sanksi yang tegas serta terukur karena ditetapkan oleh lembaga yang berwenang.",
+                    "Pelanggaran norma kesopanan umumnya berkaitan dengan kepantasan dalam pergaulan dan dapat memicu teguran atau penolakan sosial.",
+                    "Norma agama dan norma kesusilaan tidak memiliki kaitan dengan sikap jujur, adil, dan menghormati sesama dalam kehidupan sosial.",
+                    "Kepatuhan terhadap berbagai norma membantu menciptakan rasa aman, saling menghargai, dan keteraturan dalam kehidupan bersama."
+                ],
+                answer: [0, 1, 3]
+            },
+            {
+                id: "PKN_17",
+                type: "pg_kompleks",
+                stimulus: "Dalam kehidupan bertetangga dan bermasyarakat, warga negara menjalankan ibadah sesuai agama dan kepercayaannya masing-masing, menyampaikan pendapat saat rapat lingkungan, serta menjaga kelestarian lingkungan sekitar. Di sisi lain, UUD NRI Tahun 1945 juga menegaskan bahwa dalam menjalankan hak dan kebebasannya, setiap orang wajib tunduk kepada pembatasan yang ditetapkan oleh undang-undang demi menghormati hak orang lain serta memenuhi tuntutan keadilan, ketertiban umum, dan moral.",
+                question: "Berdasarkan konteks tersebut, tentukan pernyataan mana saja yang BENAR terkait pasal-pasal UUD NRI Tahun 1945 dalam kehidupan sehari-hari! (Jawaban benar bisa lebih dari satu)",
+                options: [
+                    "(1) Negara menjamin kemerdekaan tiap-tiap penduduk untuk memeluk agamanya masing-masing dan untuk beribadat menurut agama dan kepercayaannya itu.",
+                    "(2) Kebebasan mengemukakan pikiran dan pendapat dimiliki oleh warga negara, namun pelaksanaannya tetap harus menghormati hak serta ketertiban bersama.",
+                    "(3) Kebebasan berpendapat dan berekspresi memberi hak kepada seseorang untuk menyebarkan fitnah atau mengganggu ketenangan umum tanpa konsekuensi hukum.",
+                    "(4) Setiap orang berhak hidup sejahtera lahir dan batin, bertempat tinggal, serta mendapatkan lingkungan hidup yang baik dan sehat."
+                ],
+                answer: [0, 1, 3]
+            },
+            {
+                id: "PKN_18",
+                type: "pg_kompleks",
+                stimulus: "Dalam keseharian, nilai-nilai konstitusi tidak hanya tampak pada pasal-pasal tertulis, tetapi juga pada kebiasaan warga negara memperlakukan sesama secara adil, menghormati perbedaan keyakinan, menjaga keamanan lingkungan, serta berpartisipasi dalam pengambilan keputusan bersama.",
+                question: "Berdasarkan stimulus tersebut, tentukan pernyataan mana saja yang BENAR mengenai pengenalan konstitusi dalam pengalaman hidup sehari-hari! (Jawaban benar bisa lebih dari satu)",
+                options: [
+                    "(1) Menghormati teman yang berbeda agama saat beribadah merupakan wujud penghormatan terhadap hak asasi dan kebebasan beragama yang dijamin konstitusi.",
+                    "(2) Mengikuti musyawarah kelas atau rapat warga secara tertib mencerminkan praktik demokrasi dan kesetaraan dalam kehidupan sehari-hari.",
+                    "(3) Membuang sampah sembarangan di ruang publik merupakan bentuk kebebasan individu yang dilindungi oleh hukum dasar.",
+                    "(4) Mematuhi peraturan lalu lintas dan menjaga fasilitas umum membantu menciptakan ketertiban serta melindungi keselamatan bersama."
+                ],
+                answer: [0, 1, 3]
+            },
+            {
+                id: "PKN_19",
+                type: "pg_kompleks",
+                stimulus: "Gotong royong sering dipahami sekadar kerja bakti fisik di lingkungan sekitar. Padahal, dalam kehidupan modern, gotong royong juga dapat diwujudkan melalui solidaritas saat terjadi bencana, penggalangan bantuan pendidikan bagi anak putus sekolah, kolaborasi lintas daerah untuk melestarikan budaya, hingga gerakan berbagi informasi terverifikasi serta membantu sesama dalam ruang digital.",
+                question: "Berdasarkan stimulus tersebut, tentukan pernyataan mana saja yang BENAR mengenai bentuk dan semangat gotong royong masa kini! (Jawaban benar bisa lebih dari satu)",
+                options: [
+                    "(1) Gotong royong tidak terbatas pada aktivitas fisik semata, melainkan dapat hadir dalam bentuk aksi sosial, kolaborasi kreatif, dan kepedulian di ruang digital.",
+                    "(2) Semangat gotong royong memperkuat rasa persaudaraan, empati, dan tanggung jawab sosial tanpa memandang perbedaan latar belakang.",
+                    "(3) Kemajuan teknologi membuat nilai gotong royong menjadi tidak relevan lagi karena urusan individu dapat diselesaikan sendiri secara daring.",
+                    "(4) Inisiatif kolektif warga membantu sesama saat bencana atau kesulitan ekonomi merupakan wujud nyata keadilan sosial dan kemanusiaan."
+                ],
+                answer: [0, 1, 3]
+            },
+            {
+                id: "PKN_20",
+                type: "pg_kompleks",
+                stimulus: "Indonesia memiliki populasi usia muda yang besar, kekayaan budaya nusantara, serta semakin terbukanya konektivitas global. Di satu sisi, kondisi ini membuka ruang luas bagi inovasi, kolaborasi lintas daerah maupun lintas bangsa, dan penguatan ekonomi kreatif berbasis kearifan lokal. Di sisi lain, muncul pula tantangan seperti sikap konsumtif dan individualistis, kesenjangan akses teknologi, serta kecenderungan mengabaikan kepentingan bersama demi keuntungan jangka pendek.",
+                question: "Berdasarkan stimulus tersebut, tentukan pernyataan mana saja yang BENAR terkait peluang dan tantangan penerapan Pancasila! (Jawaban benar bisa lebih dari satu)",
+                options: [
+                    "(1) Kreativitas generasi muda dan kekayaan budaya lokal merupakan peluang untuk membumikan nilai gotong royong dan persatuan dalam karya yang relevan dengan zaman.",
+                    "(2) Sikap individualistis dan pengabaian kepentingan bersama merupakan tantangan yang perlu diatasi melalui penguatan kesadaran sosial dan keadilan.",
+                    "(3) Keterbukaan konektivitas global selalu berdampak negatif sehingga penerapan Pancasila hanya mungkin dilakukan dengan menutup diri dari dunia luar.",
+                    "(4) Pemerataan akses digital dan pendidikan menjadi bagian penting agar peluang kemajuan tidak hanya dinikmati segelintir kelompok."
+                ],
+                answer: [0, 1, 3]
+            },
+
+            // --- NOMOR 21 - 25: BENAR / SALAH MAJEMUK ---
+            {
+                id: "PKN_21",
+                type: "benar_salah",
+                stimulus: "Dalam kehidupan berbangsa, warga negara dari berbagai latar belakang budaya dan keyakinan hidup berdampingan dalam satu ikatan Negara Kesatuan Republik Indonesia. Ketika muncul perbedaan pandangan terkait isu sosial, kebijakan publik, maupun perayaan tradisi tertentu, cara warga negara merespons perbedaan tersebut sangat menentukan kokoh atau rapuhnya kohesi sosial bangsa.",
+                question: "Berdasarkan situasi tersebut, tentukan pernyataan BENAR atau SALAH berikut!",
+                statements: [
+                    "Menempatkan kepentingan persatuan dan keutuhan bangsa di atas sentimen kesukuan, kedaerahan, atau golongan yang sempit.",
+                    "Menyelesaikan perbedaan pandangan melalui dialog, sikap saling menghormati, dan mekanisme hukum yang berkeadilan.",
+                    "Memaksakan kehendak kelompok mayoritas kepada kelompok minoritas tanpa ruang musyawarah demi mempercepat keputusan."
+                ],
+                answer: [true, true, false]
+            },
+            {
+                id: "PKN_22",
+                type: "benar_salah",
+                stimulus: "Pentingnya shura (musyawarah) dan mufakat sebagai tradisi luhur yang sejalan dengan ajaran Islam dalam mengambil keputusan demi maslahat bersama (maslahah mursalah). Rancangan Mukadimah (Piagam Jakarta) yang dirumuskan oleh Panitia Sembilan pada 22 Juni 1945 memuat alinea-alinea yang menegaskan pernyataan kemerdekaan, cita-cita negara merdeka yang berdaulat, adil, dan makmur, serta rumusan dasar negara yang tersusun secara sistematis. Dalam proses penyusunannya, para anggota Panitia Sembilan berdialog secara intensif untuk menemukan titik temu agar dasar negara dapat diterima oleh seluruh lapisan rakyat Indonesia.",
+                question: "Berdasarkan konteks perumusan Mukadimah dasar negara oleh Panitia Sembilan, tentukan pernyataan BENAR atau SALAH berikut!",
+                statements: [
+                    "Rancangan Mukadimah hasil kerja Panitia Sembilan menjadi titik temu penting yang menjembatani berbagai aspirasi menjelang kemerdekaan.",
+                    "Semangat kompromi dan toleransi antar-tokoh tampak dalam upaya merumuskan dasar negara yang dapat menyatukan bangsa yang majemuk.",
+                    "Musyawarah yang dilakukan Panitia Sembilan mencerminkan kematangan sikap kenegarawanan dalam mendahulukan keutuhan bangsa."
+                ],
+                answer: [true, true, true]
+            },
+            {
+                id: "PKN_23",
+                type: "benar_salah",
+                stimulus: "Dalam sidang BPUPKI, gagasan mengenai Indonesia merdeka dirumuskan melalui berbagai perspektif. Mohammad Yamin menyampaikan usulan baik secara lisan maupun tertulis terkait asas dan dasar negara; Soepomo menekankan konsep negara integralistik (persatuan menyeluruh antara negara dan seluruh lapisan rakyat); sementara Ir. Soekarno pada 1 Juni 1945 mengemukakan sintesis lima prinsip dasar negara yang diberi nama Pancasila serta gagasan mengenai pemerasan sila-sila tersebut.",
+                question: "Berdasarkan uraian tersebut, tentukan pernyataan BENAR atau SALAH berikut!",
+                statements: [
+                    "Ide tentang negara merdeka tidak lahir secara instan dari satu orang saja, melainkan melalui diskusi dan penyempurnaan gagasan lintas tokoh.",
+                    "Pidato Ir. Soekarno pada 1 Juni 1945 mengakhiri seluruh proses perumusan dasar negara sehingga tidak ada lagi pembahasan lanjutan.",
+                    "Semangat gotong royong dan kekeluargaan menjadi landasan penting dalam membayangkan corak kehidupan negara Indonesia merdeka."
+                ],
+                answer: [true, false, true]
+            },
+            {
+                id: "PKN_24",
+                type: "benar_salah",
+                stimulus: "UUD NRI Tahun 1945 mengatur berbagai aspek kehidupan bernegara, mulai dari jaminan hak asasi manusia, kewajiban membela negara, hingga sistem pemerintahan dan pembagian kekuasaan. Pemahaman terhadap pasal-pasal UUD NRI Tahun 1945 membantu warga negara mengetahui batas hak, kewajiban konstitusional, serta mekanisme checks and balances dalam pemerintahan.",
+                question: "Tentukan pernyataan BENAR atau SALAH berikut berdasarkan ilustrasi di atas!",
+                statements: [
+                    "Pembukaan UUD NRI Tahun 1945 memuat pokok-pokok pikiran yang menjiwai pasal-pasal UUD NRI Tahun 1945.",
+                    "Hak warga negara bersifat mutlak tanpa batas sehingga dapat dijalankan dengan mengabaikan hak orang lain.",
+                    "Kekuasaan kehakiman merupakan kekuasaan yang merdeka untuk menyelenggarakan peradilan guna menegakkan hukum dan keadilan."
+                ],
+                answer: [true, false, true]
+            },
+            {
+                id: "PKN_25",
+                type: "benar_salah",
+                stimulus: "Arus informasi digital yang cepat sering memicu penyebaran hoaks dan ujaran kebencian di media sosial, terutama menjelang agenda publik atau isu sosial tertentu. Di sisi lain, warga negara juga memiliki hak untuk menyampaikan pendapat secara bebas dan bertanggung jawab di ruang publik, sesuai dengan prinsip tabayyun (meneliti dan memverifikasi kebenaran informasi sebelum membagikannya sesuai semangat QS. Al-Hujurat: 6).",
+                question: "Berdasarkan konteks tersebut, tentukan pernyataan BENAR atau SALAH pernyataan berikut!",
+                statements: [
+                    "Memverifikasi kebenaran informasi sebelum membagikan ulang agar tidak merugikan pihak lain dan memecah belah persatuan.",
+                    "Menyampaikan kritik terhadap kebijakan publik secara santun, berbasis fakta, dan melalui saluran yang konstitusional.",
+                    "Membungkam seluruh kritik masyarakat di ruang digital demi menjaga ketertiban umum tanpa batas."
+                ],
+                answer: [true, true, false]
+            }
+        ];
+
+        // Daftar Siswa & Mapel Fallback (jika GAS_URL belum diisi / offline)
+        const FALLBACK_STUDENTS = [
+            "Ahmad Fauzan Al-Ghifari",
+            "Aisyah Putri Rahmadani",
+            "Fatimah Az-Zahra",
+            "Muhammad Fatih Al-Islami",
+            "Nabila Khairunnisa",
+            "Rizky Ramadhan",
+            "Siti Maryam",
+            "Zistri (Peserta Simulasi)"
+        ];
+        const FALLBACK_SUBJECTS = ["PKN"];
+
+        // ==================== STATE APLIKASI ====================
+        let state = {
+            students: [],
+            subjects: [],
+            submittedRecords: [], // Menyimpan { nama, mapel } yang sudah mengumpulkan dari server/lokal
+            currentStudent: "",
+            currentSubject: "PKN",
+            questions: [], // Soal yang sudah diacak untuk sesi siswa ini
+            currentIndex: 0,
+            answers: {}, // { questionId: answerValue }
+            doubts: {},  // { questionId: boolean }
+            remainingSeconds: EXAM_DURATION_SECONDS,
+            startTime: null,
+            tabViolations: 0,
+            isExamActive: false,
+            timerInterval: null
+        };
+
+        // ==================== REFERENSI ELEMEN DOM ====================
+        const loadingOverlay = document.getElementById("loadingOverlay");
+        const loadingText = document.getElementById("loadingText");
+        const loginPage = document.getElementById("loginPage");
+        const examPage = document.getElementById("examPage");
+        const resultPage = document.getElementById("resultPage");
+
+        const studentSearchInput = document.getElementById("studentSearchInput");
+        const studentSelect = document.getElementById("studentSelect");
+        const selectedStudentPreview = document.getElementById("selectedStudentPreview");
+        const selectedStudentNameText = document.getElementById("selectedStudentNameText");
+        const subjectSelect = document.getElementById("subjectSelect");
+        const startExamBtn = document.getElementById("startExamBtn");
+
+        const questionContainer = document.getElementById("questionContainer");
+        const currentQuestionNumber = document.getElementById("currentQuestionNumber");
+        const questionTypeBadge = document.getElementById("questionTypeBadge");
+        const totalQuestionsText = document.getElementById("totalQuestionsText");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const finishExamBottomBtn = document.getElementById("finishExamBottomBtn");
+        const doubtCheckbox = document.getElementById("doubtCheckbox");
+        const questionNavGrid = document.getElementById("questionNavGrid");
+        const progressSummaryText = document.getElementById("progressSummaryText");
+        const mobileAnsweredBadge = document.getElementById("mobileAnsweredBadge");
+        const timerDisplay = document.getElementById("timerDisplay");
+        const timerBox = document.getElementById("timerBox");
+
+        // ==================== FUNGSI UTILITAS & MODAL KUSTOM ====================
+        function showLoading(text = "Memuat data...") {
+            loadingText.textContent = text;
+            loadingOverlay.classList.remove("hidden");
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.add("hidden");
+        }
+
+        /**
+         * Menampilkan Modal Kustom (Pengganti alert() dan confirm())
+         */
+        function showModal({ title, message, type = "warning", confirmText = "Ya, Lanjutkan", cancelText = "Batal", showCancel = true }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById("customModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const modalMessage = document.getElementById("modalMessage");
+                const modalIconContainer = document.getElementById("modalIconContainer");
+                const modalIcon = document.getElementById("modalIcon");
+                const confirmBtn = document.getElementById("modalConfirmBtn");
+                const cancelBtn = document.getElementById("modalCancelBtn");
+
+                modalTitle.textContent = title;
+                modalMessage.innerHTML = message;
+                confirmBtn.textContent = confirmText;
+                cancelBtn.textContent = cancelText;
+
+                // Atur gaya ikon
+                modalIconContainer.className = "w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0";
+                confirmBtn.className = "px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition";
+
+                if (type === "danger") {
+                    modalIconContainer.classList.add("bg-red-100", "text-red-600");
+                    modalIcon.className = "fas fa-exclamation-circle";
+                    confirmBtn.classList.add("bg-red-600", "hover:bg-red-700");
+                } else if (type === "info") {
+                    modalIconContainer.classList.add("bg-blue-100", "text-blue-600");
+                    modalIcon.className = "fas fa-info-circle";
+                    confirmBtn.classList.add("bg-blue-600", "hover:bg-blue-700");
+                } else {
+                    modalIconContainer.classList.add("bg-amber-100", "text-amber-600");
+                    modalIcon.className = "fas fa-exclamation-triangle";
+                    confirmBtn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                }
+
+                if (showCancel) {
+                    cancelBtn.classList.remove("hidden");
+                } else {
+                    cancelBtn.classList.add("hidden");
+                }
+
+                modal.classList.remove("hidden");
+
+                const cleanup = (result) => {
+                    modal.classList.add("hidden");
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    resolve(result);
+                };
+
+                confirmBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+            });
+        }
+
+        // Fungsi Pengacak Array (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==================== INISIALISASI & FETCH DATA AWAL (GAS GET) ====================
+        async function initApp() {
+            showLoading("Mengambil daftar peserta didik & mata pelajaran...");
+            
+            const isGasConfigured = GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI" && GAS_URL.startsWith("http");
+
+            if (!isGasConfigured) {
+                document.getElementById("gasWarningBanner").classList.remove("hidden");
+                state.students = FALLBACK_STUDENTS;
+                state.subjects = FALLBACK_SUBJECTS;
+                renderLoginDropdowns();
+                hideLoading();
+                checkExistingSession();
+                return;
+            }
+
+            try {
+                const response = await fetch(GAS_URL, { method: "GET" });
+                if (!response.ok) throw new Error("Gagal menghubungi server sekolah.");
+                const data = await response.json();
+
+                state.students = Array.isArray(data.siswa) && data.siswa.length > 0 ? data.siswa : FALLBACK_STUDENTS;
+                state.subjects = Array.isArray(data.mapel) && data.mapel.length > 0 ? data.mapel : FALLBACK_SUBJECTS;
+                state.submittedRecords = Array.isArray(data.sudahUjian) ? data.sudahUjian : [];
+
+                renderLoginDropdowns();
+            } catch (error) {
+                console.warn("Gagal fetch GAS_URL, beralih ke mode lokal:", error);
+                document.getElementById("gasWarningBanner").classList.remove("hidden");
+                state.students = FALLBACK_STUDENTS;
+                state.subjects = FALLBACK_SUBJECTS;
+                renderLoginDropdowns();
+            } finally {
+                hideLoading();
+                checkExistingSession();
+            }
+        }
+
+        function renderLoginDropdowns(filterText = "") {
+            const keyword = filterText.toLowerCase().trim();
+            const filteredStudents = state.students.filter(name => name.toLowerCase().includes(keyword));
+
+            studentSelect.innerHTML = "";
+            if (filteredStudents.length === 0) {
+                const opt = document.createElement("option");
+                opt.disabled = true;
+                opt.textContent = "Nama siswa tidak ditemukan...";
+                studentSelect.appendChild(opt);
+            } else {
+                filteredStudents.forEach(name => {
+                    const opt = document.createElement("option");
+                    opt.value = name;
+                    opt.textContent = name;
+                    opt.className = "py-2 px-2.5 rounded-lg cursor-pointer hover:bg-emerald-50";
+                    if (name === state.currentStudent) opt.selected = true;
+                    studentSelect.appendChild(opt);
+                });
+            }
+
+            // Render Dropdown Mata Pelajaran (hanya saat inisialisasi awal)
+            if (subjectSelect.options.length <= 1 && state.subjects.length > 0) {
+                subjectSelect.innerHTML = "";
+                state.subjects.forEach(subj => {
+                    const opt = document.createElement("option");
+                    opt.value = subj;
+                    opt.textContent = subj;
+                    subjectSelect.appendChild(opt);
+                });
+            }
+        }
+
+        // Event Pencarian Nama Siswa
+        studentSearchInput.addEventListener("input", (e) => {
+            renderLoginDropdowns(e.target.value);
+        });
+
+        studentSelect.addEventListener("change", (e) => {
+            state.currentStudent = e.target.value;
+            selectedStudentNameText.textContent = state.currentStudent;
+            selectedStudentPreview.classList.remove("hidden");
+        });
+
+        // ==================== VALIDASI & MULAI UJIAN ====================
+        function hasStudentAlreadySubmitted(studentName, subjectName) {
+            // 1. Cek di localStorage
+            const localCompleted = JSON.parse(localStorage.getItem("cbt_asas_completed_2026") || "[]");
+            const existsLocally = localCompleted.some(item => 
+                item.nama.toLowerCase() === studentName.toLowerCase() && 
+                item.mapel.toLowerCase() === subjectName.toLowerCase()
+            );
+            if (existsLocally) return true;
+
+            // 2. Cek dari data server (jika GAS mengembalikan list sudahUjian)
+            const existsOnServer = state.submittedRecords.some(item => 
+                (item.nama || "").toLowerCase() === studentName.toLowerCase() && 
+                (item.mapel || "").toLowerCase() === subjectName.toLowerCase()
+            );
+            return existsOnServer;
+        }
+
+        startExamBtn.addEventListener("click", async () => {
+            const chosenStudent = studentSelect.value;
+            const chosenSubject = subjectSelect.value;
+
+            if (!chosenStudent) {
+                await showModal({
+                    title: "Nama Belum Dipilih",
+                    message: "Silakan pilih nama Anda terlebih dahulu pada daftar peserta didik.",
+                    type: "warning",
+                    confirmText: "Mengerti",
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (!chosenSubject) {
+                await showModal({
+                    title: "Mata Pelajaran Belum Dipilih",
+                    message: "Silakan pilih mata pelajaran yang akan diujikan.",
+                    type: "warning",
+                    confirmText: "Mengerti",
+                    showCancel: false
+                });
+                return;
+            }
+
+            // Validasi apakah siswa sudah pernah mengumpulkan mapel ini
+            if (hasStudentAlreadySubmitted(chosenStudent, chosenSubject)) {
+                await showModal({
+                    title: "Akses Ditolak",
+                    message: `Peserta didik atas nama <strong>${chosenStudent}</strong> tercatat <strong>sudah mengumpulkan</strong> ujian untuk mata pelajaran <strong>${chosenSubject}</strong>.<br><br>Anda tidak diperkenankan mengerjakan ulang ujian yang sama.`,
+                    type: "danger",
+                    confirmText: "Tutup",
+                    showCancel: false
+                });
+                return;
+            }
+
+            const confirmStart = await showModal({
+                title: "Konfirmasi Mulai Ujian",
+                message: `Anda akan memulai ujian <strong>${chosenSubject}</strong> atas nama <strong>${chosenStudent}</strong>.<br><br>Waktu pengerjaan adalah <strong>60 menit</strong> dan timer akan langsung berjalan. Pastikan koneksi internet stabil.`,
+                type: "info",
+                confirmText: "Mulai Mengerjakan",
+                cancelText: "Periksa Kembali"
+            });
+
+            if (!confirmStart) return;
+
+            // Inisialisasi Sesi Ujian Baru
+            state.currentStudent = chosenStudent;
+            state.currentSubject = chosenSubject;
+            state.questions = shuffleArray(BANK_SOAL_PKN); // Acak urutan soal
+            state.currentIndex = 0;
+            state.answers = {};
+            state.doubts = {};
+            state.remainingSeconds = EXAM_DURATION_SECONDS;
+            state.startTime = Date.now();
+            state.tabViolations = 0;
+            state.isExamActive = true;
+
+            saveSessionToLocalStorage();
+            enterExamUI();
+        });
+
+        // ==================== MANAJEMEN SESI & LOCALSTORAGE ====================
+        function getSessionStorageKey() {
+            return "cbt_asas_active_session_2026";
+        }
+
+        function saveSessionToLocalStorage() {
+            if (!state.isExamActive) return;
+            const sessionPayload = {
+                currentStudent: state.currentStudent,
+                currentSubject: state.currentSubject,
+                questionIdsOrder: state.questions.map(q => q.id),
+                currentIndex: state.currentIndex,
+                answers: state.answers,
+                doubts: state.doubts,
+                remainingSeconds: state.remainingSeconds,
+                startTime: state.startTime,
+                tabViolations: state.tabViolations
+            };
+            localStorage.setItem(getSessionStorageKey(), JSON.stringify(sessionPayload));
+        }
+
+        function checkExistingSession() {
+            const raw = localStorage.getItem(getSessionStorageKey());
+            if (!raw) return;
+
+            try {
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.currentStudent || !saved.questionIdsOrder) return;
+
+                // Cek apakah sudah pernah dikumpulkan
+                if (hasStudentAlreadySubmitted(saved.currentStudent, saved.currentSubject)) {
+                    localStorage.removeItem(getSessionStorageKey());
+                    return;
+                }
+
+                // Pulihkan urutan soal yang sama persis sebelum ter-refresh
+                const restoredQuestions = saved.questionIdsOrder
+                    .map(id => BANK_SOAL_PKN.find(q => q.id === id))
+                    .filter(Boolean);
+
+                if (restoredQuestions.length === BANK_SOAL_PKN.length && saved.remainingSeconds > 0) {
+                    state.currentStudent = saved.currentStudent;
+                    state.currentSubject = saved.currentSubject;
+                    state.questions = restoredQuestions;
+                    state.currentIndex = saved.currentIndex || 0;
+                    state.answers = saved.answers || {};
+                    state.doubts = saved.doubts || {};
+                    state.remainingSeconds = saved.remainingSeconds;
+                    state.startTime = saved.startTime || Date.now();
+                    state.tabViolations = saved.tabViolations || 0;
+                    state.isExamActive = true;
+
+                    enterExamUI();
+                } else {
+                    localStorage.removeItem(getSessionStorageKey());
+                }
+            } catch (e) {
+                console.error("Gagal memulihkan sesi:", e);
+                localStorage.removeItem(getSessionStorageKey());
+            }
+        }
+
+        function enterExamUI() {
+            loginPage.classList.add("hidden");
+            resultPage.classList.add("hidden");
+            examPage.classList.remove("hidden");
+
+            document.getElementById("headerSubject").textContent = state.currentSubject;
+            document.getElementById("headerStudentMobile").textContent = state.currentStudent;
+            document.getElementById("headerStudentDesktop").textContent = state.currentStudent;
+            document.getElementById("violationCountText").textContent = state.tabViolations;
+            totalQuestionsText.textContent = state.questions.length;
+
+            renderNavigationGrid();
+            renderQuestion(state.currentIndex);
+            startTimer();
+        }
+
+        // ==================== TIMER MUNDUR OTOMATIS ====================
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            updateTimerDisplay();
+
+            state.timerInterval = setInterval(() => {
+                if (!state.isExamActive) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+
+                state.remainingSeconds--;
+                updateTimerDisplay();
+
+                // Simpan sisa waktu tiap 5 detik ke localStorage
+                if (state.remainingSeconds % 5 === 0) {
+                    saveSessionToLocalStorage();
+                }
+
+                // Peringatan warna merah jika sisa waktu <= 5 menit
+                if (state.remainingSeconds <= 300) {
+                    timerBox.classList.remove("bg-slate-900");
+                    timerBox.classList.add("bg-red-600");
+                }
+
+                // Waktu Habis -> Kumpulkan Otomatis
+                if (state.remainingSeconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitExam(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, state.remainingSeconds) / 60);
+            const secs = Math.max(0, state.remainingSeconds) % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        // ==================== DETEKSI ANTI-CURANG (PINDAH TAB) ====================
+        document.addEventListener("visibilitychange", async () => {
+            if (document.hidden && state.isExamActive) {
+                state.tabViolations++;
+                document.getElementById("violationCountText").textContent = state.tabViolations;
+                document.getElementById("violationCountText").classList.add("text-red-600", "font-extrabold");
+                saveSessionToLocalStorage();
+            } else if (!document.hidden && state.isExamActive && state.tabViolations > 0) {
+                // Tampilkan peringatan sopan saat siswa kembali ke tab ujian
+                await showModal({
+                    title: "Peringatan Aktivitas Ujian",
+                    message: `Sistem mendeteksi Anda berpindah tab atau keluar dari layar ujian.<br><br>Jumlah pelanggaran tercatat: <strong class="text-red-600">${state.tabViolations} kali</strong>. Data ini akan dilaporkan secara otomatis ke server sekolah. Mohon tetap fokus pada halaman ujian.`,
+                    type: "danger",
+                    confirmText: "Saya Mengerti & Lanjutkan",
+                    showCancel: false
+                });
+            }
+        });
+
+        // ==================== RENDER SOAL & INTERAKSI JAWABAN ====================
+        function isQuestionAnswered(q) {
+            const ans = state.answers[q.id];
+            if (ans === undefined || ans === null) return false;
+            if (q.type === "pg") {
+                return typeof ans === "number";
+            }
+            if (q.type === "pg_kompleks") {
+                return Array.isArray(ans) && ans.length > 0;
+            }
+            if (q.type === "benar_salah") {
+                // Terjawab jika semua pernyataan sudah dipilih Benar atau Salah
+                return Array.isArray(ans) && ans.length === q.statements.length && ans.every(v => v === true || v === false);
+            }
+            if (q.type === "isian" || q.type === "uraian") {
+                return typeof ans === "string" && ans.trim().length > 0;
+            }
+            return false;
+        }
+
+        function renderQuestion(index) {
+            state.currentIndex = index;
+            const q = state.questions[index];
+
+            // Update Header Kartu Soal
+            currentQuestionNumber.textContent = index + 1;
+            doubtCheckbox.checked = !!state.doubts[q.id];
+
+            // Badge Tipe Soal
+            const badgeMap = {
+                pg: { text: "Pilihan Ganda", cls: "bg-blue-50 text-blue-700 border-blue-200" },
+                pg_kompleks: { text: "Pilihan Ganda Kompleks (Multi-Jawaban)", cls: "bg-purple-50 text-purple-700 border-purple-200" },
+                benar_salah: { text: "Benar / Salah", cls: "bg-teal-50 text-teal-700 border-teal-200" },
+                uraian: { text: "Uraian / Esai", cls: "bg-orange-50 text-orange-700 border-orange-200" }
+            };
+            const badgeInfo = badgeMap[q.type] || badgeMap.pg;
+            questionTypeBadge.textContent = badgeInfo.text;
+            questionTypeBadge.className = `text-xs font-semibold px-2.5 py-1 rounded-lg border ${badgeInfo.cls}`;
+
+            // Bangun HTML Stimulus & Pertanyaan
+            let html = "";
+            if (q.stimulus) {
+                html += `
+                    <div class="bg-slate-50 border-l-4 border-emerald-500 p-4 rounded-r-xl text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                        ${q.stimulus}
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="text-base sm:text-[16px] font-semibold text-slate-900 leading-relaxed">
+                    ${q.question}
+                </div>
+            `;
+
+            // Render Area Jawaban Sesuai Tipe Soal
+            if (q.type === "pg") {
+                const letters = ["A", "B", "C", "D", "E"];
+                const currentAns = state.answers[q.id];
+                html += `<div class="space-y-2.5 pt-1">`;
+                q.options.forEach((optText, idx) => {
+                    const isChecked = currentAns === idx;
+                    html += `
+                        <label onclick="selectSingleChoice('${q.id}', ${idx})" 
+                               class="flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer transition ${isChecked ? 'bg-emerald-50/80 border-emerald-500 ring-1 ring-emerald-500' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-sm sm:text-[15px] text-slate-800 leading-snug pt-0.5">${optText}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+            } 
+            else if (q.type === "pg_kompleks") {
+                const currentAns = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+                html += `
+                    <p class="text-xs font-medium text-purple-700 bg-purple-50 px-3 py-2 rounded-lg inline-block">
+                        <i class="fas fa-check-square mr-1"></i> Petunjuk: Centang semua pernyataan yang benar (bisa lebih dari satu).
+                    </p>
+                    <div class="space-y-2.5 pt-1">
+                `;
+                q.options.forEach((optText, idx) => {
+                    const isChecked = currentAns.includes(idx);
+                    html += `
+                        <label onclick="toggleMultiChoice('${q.id}', ${idx}, event)" 
+                               class="flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer transition ${isChecked ? 'bg-purple-50/70 border-purple-500 ring-1 ring-purple-500' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-purple-600 rounded cursor-pointer pointer-events-none">
+                            <span class="text-sm sm:text-[15px] text-slate-800 leading-snug">${optText}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+            } 
+            else if (q.type === "benar_salah") {
+                const currentAns = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : new Array(q.statements.length).fill(null);
+                html += `
+                    <p class="text-xs font-medium text-teal-700 bg-teal-50 px-3 py-2 rounded-lg inline-block">
+                        <i class="fas fa-list-check mr-1"></i> Petunjuk: Tentukan Benar atau Salah untuk setiap pernyataan di bawah ini.
+                    </p>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="p-3.5 font-bold">Pernyataan</th>
+                                    <th class="p-3.5 font-bold text-center w-24">Benar</th>
+                                    <th class="p-3.5 font-bold text-center w-24">Salah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm">
+                `;
+                q.statements.forEach((stmt, idx) => {
+                    const val = currentAns[idx];
+                    html += `
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="p-3.5 text-slate-800 leading-relaxed">${stmt}</td>
+                            <td class="p-3.5 text-center">
+                                <button type="button" onclick="setTrueFalseChoice('${q.id}', ${idx}, true)"
+                                        class="w-16 py-1.5 rounded-lg text-xs font-bold border transition ${val === true ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}">
+                                    Benar
+                                </button>
+                            </td>
+                            <td class="p-3.5 text-center">
+                                <button type="button" onclick="setTrueFalseChoice('${q.id}', ${idx}, false)"
+                                        class="w-16 py-1.5 rounded-lg text-xs font-bold border transition ${val === false ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}">
+                                    Salah
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            else if (q.type === "uraian") {
+                const currentAns = state.answers[q.id] || "";
+                html += `
+                    <textarea oninput="setTextAnswer('${q.id}', this.value)" rows="5" placeholder="Tuliskan jawaban uraian Anda secara jelas dan lengkap di sini..."
+                              class="w-full p-4 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">${currentAns}</textarea>
+                `;
+            }
+
+            // Terapkan animasi halus & render
+            questionContainer.classList.remove("fade-in");
+            void questionContainer.offsetWidth;
+            questionContainer.classList.add("fade-in");
+            questionContainer.innerHTML = html;
+
+            // Update tombol Sebelumnya / Selanjutnya / Kumpulkan
+            prevBtn.disabled = index === 0;
+            if (index === state.questions.length - 1) {
+                nextBtn.classList.add("hidden");
+                finishExamBottomBtn.classList.remove("hidden");
+            } else {
+                nextBtn.classList.remove("hidden");
+                finishExamBottomBtn.classList.add("hidden");
+            }
+
+            renderNavigationGrid();
+            saveSessionToLocalStorage();
+        }
+
+        // Handler Jawaban PG Tunggal
+        window.selectSingleChoice = function(qId, optionIndex) {
+            state.answers[qId] = optionIndex;
+            renderQuestion(state.currentIndex);
+        };
+
+        // Handler Jawaban PG Kompleks
+        window.toggleMultiChoice = function(qId, optionIndex, event) {
+            if (event) event.preventDefault();
+            let current = Array.isArray(state.answers[qId]) ? [...state.answers[qId]] : [];
+            if (current.includes(optionIndex)) {
+                current = current.filter(i => i !== optionIndex);
+            } else {
+                current.push(optionIndex);
+                current.sort((a, b) => a - b);
+            }
+            state.answers[qId] = current;
+            renderQuestion(state.currentIndex);
+        };
+
+        // Handler Jawaban Benar / Salah
+        window.setTrueFalseChoice = function(qId, stmtIndex, boolVal) {
+            const q = state.questions.find(item => item.id === qId);
+            let current = Array.isArray(state.answers[qId]) 
+                ? [...state.answers[qId]] 
+                : new Array(q.statements.length).fill(null);
+            current[stmtIndex] = boolVal;
+            state.answers[qId] = current;
+            renderQuestion(state.currentIndex);
+        };
+
+        // Handler Jawaban Uraian (jika ada)
+        window.setTextAnswer = function(qId, textVal) {
+            state.answers[qId] = textVal;
+            renderNavigationGrid();
+            saveSessionToLocalStorage();
+        };
+
+        // Handler Checkbox Ragu-Ragu
+        doubtCheckbox.addEventListener("change", (e) => {
+            const q = state.questions[state.currentIndex];
+            state.doubts[q.id] = e.target.checked;
+            renderNavigationGrid();
+            saveSessionToLocalStorage();
+        });
+
+        // Tombol Navigasi Bawah
+        prevBtn.addEventListener("click", () => {
+            if (state.currentIndex > 0) renderQuestion(state.currentIndex - 1);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            if (state.currentIndex < state.questions.length - 1) renderQuestion(state.currentIndex + 1);
+        });
+
+        // Render Panel Nomor Soal (Hijau = Terjawab, Kuning = Ragu-ragu, Abu-abu = Kosong)
+        function renderNavigationGrid() {
+            questionNavGrid.innerHTML = "";
+            let answeredCount = 0;
+
+            state.questions.forEach((q, idx) => {
+                const answered = isQuestionAnswered(q);
+                const isDoubt = !!state.doubts[q.id];
+                const isCurrent = idx === state.currentIndex;
+
+                if (answered) answeredCount++;
+
+                let btnClass = "h-10 rounded-xl font-bold text-xs flex items-center justify-center transition relative ";
+
+                if (isDoubt) {
+                    btnClass += "bg-amber-400 text-amber-950 hover:bg-amber-500 ";
+                } else if (answered) {
+                    btnClass += "bg-emerald-500 text-white hover:bg-emerald-600 ";
+                } else {
+                    btnClass += "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 ";
+                }
+
+                if (isCurrent) {
+                    btnClass += "ring-2 ring-offset-2 ring-slate-900 scale-105 ";
+                }
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = btnClass;
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    renderQuestion(idx);
+                    // Tutup drawer mobile jika terbuka
+                    if (window.innerWidth < 1024) {
+                        document.getElementById("navDrawer").classList.add("hidden");
+                    }
+                };
+                questionNavGrid.appendChild(btn);
+            });
+
+            progressSummaryText.textContent = `${answeredCount} / ${state.questions.length} Terjawab`;
+            mobileAnsweredBadge.textContent = answeredCount;
+        }
+
+        // Drawer Mobile Toggle
+        document.getElementById("toggleNavMobileBtn").addEventListener("click", () => {
+            document.getElementById("navDrawer").classList.remove("hidden");
+        });
+        document.getElementById("closeNavMobileBtn").addEventListener("click", () => {
+            document.getElementById("navDrawer").classList.add("hidden");
+        });
+
+        // ==================== PERHITUNGAN SKOR & PENGUMPULAN UJIAN ====================
+        function calculateObjectiveScore() {
+            let totalScore = 0;
+            const totalQuestions = BANK_SOAL_PKN.length; // 25 soal -> tiap soal bobot 4 poin (skala 100)
+            const pointsPerQuestion = 100 / totalQuestions;
+            const detailLog = [];
+
+            // Urutkan detail berdasarkan nomor asli BANK_SOAL_PKN agar rapi di Spreadsheet guru
+            BANK_SOAL_PKN.forEach((q, originalIdx) => {
+                const userAns = state.answers[q.id];
+                let questionScore = 0;
+                let status = "Kosong";
+
+                if (q.type === "pg") {
+                    if (typeof userAns === "number") {
+                        if (userAns === q.answer) {
+                            questionScore = pointsPerQuestion;
+                            status = "Benar";
+                        } else {
+                            status = "Salah";
+                        }
+                    }
+                } 
+                else if (q.type === "pg_kompleks") {
+                    if (Array.isArray(userAns) && userAns.length > 0) {
+                        const correctSet = new Set(q.answer);
+                        const isExactMatch = userAns.length === correctSet.size && userAns.every(v => correctSet.has(v));
+                        if (isExactMatch) {
+                            questionScore = pointsPerQuestion;
+                            status = "Benar";
+                        } else {
+                            // Penilaian parsial proporsional jika sebagian benar dan tidak memilih opsi salah
+                            const wrongPicks = userAns.filter(v => !correctSet.has(v)).length;
+                            const rightPicks = userAns.filter(v => correctSet.has(v)).length;
+                            if (wrongPicks === 0 && rightPicks > 0) {
+                                questionScore = (rightPicks / correctSet.size) * pointsPerQuestion;
+                                status = "Sebagian Benar";
+                            } else {
+                                status = "Salah";
+                            }
+                        }
+                    }
+                } 
+                else if (q.type === "benar_salah") {
+                    if (Array.isArray(userAns)) {
+                        let correctStatements = 0;
+                        q.answer.forEach((expectedBool, sIdx) => {
+                            if (userAns[sIdx] === expectedBool) correctStatements++;
+                        });
+                        if (correctStatements === q.answer.length) {
+                            questionScore = pointsPerQuestion;
+                            status = "Benar";
+                        } else if (correctStatements > 0) {
+                            questionScore = (correctStatements / q.answer.length) * pointsPerQuestion;
+                            status = `Benar ${correctStatements}/${q.answer.length}`;
+                        } else if (userAns.some(v => v !== null)) {
+                            status = "Salah";
+                        }
+                    }
+                }
+                else if (q.type === "uraian") {
+                    status = userAns ? "Perlu Koreksi Manual" : "Kosong";
+                }
+
+                totalScore += questionScore;
+
+                detailLog.push({
+                    no: originalIdx + 1,
+                    id: q.id,
+                    tipe: q.type,
+                    jawabanSiswa: userAns !== undefined ? userAns : null,
+                    kunci: q.answer || null,
+                    skorButir: Number(questionScore.toFixed(2)),
+                    status: status
+                });
+            });
+
+            return {
+                finalScore: Number(totalScore.toFixed(2)),
+                detailLog
+            };
+        }
+
+        async function handleManualSubmitClick() {
+            const unansweredCount = state.questions.filter(q => !isQuestionAnswered(q)).length;
+            const doubtCount = Object.values(state.doubts).filter(Boolean).length;
+
+            let warningDetail = "Apakah Anda yakin ingin mengakhiri dan mengumpulkan ujian sekarang?";
+            if (unansweredCount > 0 || doubtCount > 0) {
+                warningDetail = `Perhatian: Masih terdapat <strong>${unansweredCount} soal belum dijawab</strong> dan <strong>${doubtCount} soal ditandai ragu-ragu</strong>.<br><br>Setelah dikumpulkan, Anda tidak dapat mengubah jawaban kembali. Lanjutkan?`;
+            }
+
+            const confirmed = await showModal({
+                title: "Konfirmasi Kumpulkan Ujian",
+                message: warningDetail,
+                type: unansweredCount > 0 ? "warning" : "info",
+                confirmText: "Ya, Kumpulkan Sekarang",
+                cancelText: "Kembali Mengerjakan"
+            });
+
+            if (confirmed) {
+                await submitExam(false);
+            }
+        }
+
+        finishExamBottomBtn.addEventListener("click", handleManualSubmitClick);
+        document.getElementById("submitExamSidebarBtn").addEventListener("click", handleManualSubmitClick);
+
+        async function submitExam(isAutoTimeout = false) {
+            state.isExamActive = false;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            showLoading(isAutoTimeout ? "Waktu habis! Mengumpulkan jawaban Anda secara otomatis..." : "Mengirim jawaban ke server sekolah...");
+
+            const { finalScore, detailLog } = calculateObjectiveScore();
+            const elapsedSeconds = Math.max(1, EXAM_DURATION_SECONDS - Math.max(0, state.remainingSeconds));
+            const durationFormatted = `${Math.floor(elapsedSeconds / 60)} menit ${elapsedSeconds % 60} detik`;
+            const now = new Date();
+            const timestampStr = now.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium" });
+
+            const payload = {
+                timestamp: now.toISOString(),
+                waktuLokal: timestampStr,
+                namaSiswa: state.currentStudent,
+                mataPelajaran: state.currentSubject,
+                skorObjektif: finalScore,
+                detailJawaban: JSON.stringify(detailLog),
+                jumlahPindahTab: state.tabViolations,
+                durasiPengerjaan: durationFormatted,
+                keterangan: isAutoTimeout ? "Auto-Submit (Waktu Habis)" : "Submit Manual"
+            };
+
+            let serverSavedSuccess = false;
+            const isGasConfigured = GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI" && GAS_URL.startsWith("http");
+
+            if (isGasConfigured) {
+                try {
+                    // Menggunakan text/plain agar bebas kendala CORS preflight di Google Apps Script
+                    const response = await fetch(GAS_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        serverSavedSuccess = true;
+                    }
+                } catch (err) {
+                    console.error("Gagal POST ke GAS:", err);
+                }
+            } else {
+                // Simulasi jeda pengiriman jika mode demo lokal
+                await new Promise(r => setTimeout(r, 800));
+                serverSavedSuccess = true;
+            }
+
+            // Catat di localStorage bahwa siswa telah menyelesaikan mapel ini
+            const completedList = JSON.parse(localStorage.getItem("cbt_asas_completed_2026") || "[]");
+            completedList.push({
+                nama: state.currentStudent,
+                mapel: state.currentSubject,
+                waktu: timestampStr
+            });
+            localStorage.setItem("cbt_asas_completed_2026", JSON.stringify(completedList));
+
+            // Hapus sesi aktif dari localStorage
+            localStorage.removeItem(getSessionStorageKey());
+
+            hideLoading();
+
+            // Tampilkan Halaman Bukti Pengumpulan (TANPA menampilkan nilai ke siswa)
+            examPage.classList.add("hidden");
+            resultPage.classList.remove("hidden");
+
+            document.getElementById("receiptName").textContent = state.currentStudent;
+            document.getElementById("receiptSubject").textContent = state.currentSubject;
+            document.getElementById("receiptTime").textContent = timestampStr;
+            document.getElementById("receiptDuration").textContent = durationFormatted;
+
+            const statusEl = document.getElementById("receiptServerStatus");
+            if (!isGasConfigured) {
+                statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Tersimpan (Mode Simulasi Lokal)`;
+            } else if (serverSavedSuccess) {
+                statusEl.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Berhasil Tersimpan di Server`;
+            } else {
+                statusEl.className = "inline-flex items-center gap-1 font-bold text-amber-600";
+                statusEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Tersimpan Lokal (Cek Koneksi)`;
+            }
+        }
+
+        // Jalankan inisialisasi saat halaman dimuat
+        window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+</html>
